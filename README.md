@@ -4,8 +4,15 @@
 
 A full-stack college Design and Analysis of Algorithms (DAA) project featuring genuine C++17 implementations of **Divide and Conquer (Merge Sort)**, **Greedy Algorithm (Nearest Slot Allocation)**, **Dynamic Programming (0/1 Knapsack)**, and **Backtracking (Constraint-Based Slot Assignment)** integrated with a **Node.js + Express.js** backend, **MySQL** database, and a minimal white-and-blue web dashboard.
 
+---
 
-⸻
+## Live Project Demo
+
+The Smart Parking Management System frontend is deployed live using **Vercel**, connected to the Node.js + Express + C++17 backend and MySQL database on Railway:
+
+- **Live Website:** [https://smart-parking-management-system-tau-neon.vercel.app/entry.html](https://smart-parking-management-system-tau-neon.vercel.app/entry.html)
+
+---
 
 ## Project Structure
 
