@@ -1,9 +1,16 @@
 /**
  * Centralized Frontend API Configuration.
- * Keep API_BASE_URL as '' when served by Express, via Dockerfile.vercel,
- * or behind Vercel vercel.json rewrites.
- * Set to 'https://your-backend-url.example.com' for direct cross-origin calls.
+ * Connected to the live Railway backend service (smart-parking-backend).
+ * Automatically uses same-origin '' when running on localhost/local dev.
  */
-window.SPM_CONFIG = {
-  API_BASE_URL: ''
-};
+(function () {
+  var isLocal =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  window.SPM_CONFIG = {
+    API_BASE_URL: isLocal
+      ? ''
+      : 'https://smart-parking-backend-production-6bc79656.up.railway.app'
+  };
+})();
