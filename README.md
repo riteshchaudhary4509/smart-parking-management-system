@@ -6,6 +6,19 @@ A full-stack college Design and Analysis of Algorithms (DAA) project featuring g
 
 ---
 
+🚀 Live Project Demo
+
+The Smart Parking Management System is deployed and accessible online.
+
+🌐 Live Website:
+https://smart-parking-management-system-tau-neon.vercel.app/entry.html
+
+Platform: Vercel
+
+Click the link above to access the deployed Smart Parking Management System.
+
+⸻
+
 ## Project Structure
 
 ```text
