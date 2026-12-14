@@ -4,3 +4,5 @@ backend/.env
 cpp/bin/
 *.exe
 .DS_Store
+.vercel
+.railway
