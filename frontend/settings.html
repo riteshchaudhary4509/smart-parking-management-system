@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">System Settings &amp; Tariff Configuration</h1>
+            <p class="page-subtitle">Configure parking facility name, hourly charges, and minimum billing duration</p>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="card" style="max-width:720px;">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Parking Charge Structure</h2>
+              <p class="card-subtitle">Changes are saved directly in MySQL and applied to all subsequent vehicle exits</p>
+            </div>
+          </div>
+
+          <div id="settings-feedback"></div>
+
+          <form id="settings-form">
+            <div class="form-group">
+              <label class="form-label" for="setting-facility">Facility Name</label>
+              <input type="text" id="setting-facility" class="form-control" required />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="setting-rate-car">Car Hourly Rate (₹ / hr)</label>
+                <input type="number" id="setting-rate-car" class="form-control" min="1" max="10000" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-rate-bike">Bike Hourly Rate (₹ / hr)</label>
+                <input type="number" id="setting-rate-bike" class="form-control" min="1" max="10000" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-rate-ev">Electric Vehicle Hourly Rate (₹ / hr)</label>
+                <input type="number" id="setting-rate-ev" class="form-control" min="1" max="10000" required />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="setting-min-hours">Minimum Billing Duration (Hours)</label>
+                <input type="number" id="setting-min-hours" class="form-control" min="1" max="24" required />
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:8px;">
+              <button type="submit" id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+              <button type="button" id="reset-defaults-btn" class="btn btn-secondary">Restore Default Tariff (₹30 / ₹15 / ₹25)</button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

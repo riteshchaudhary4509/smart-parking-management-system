@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Entry | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">Vehicle Registration &amp; Entry</h1>
+            <p class="page-subtitle">Automatic nearest-slot allocation powered by the C++ Greedy Algorithm</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="slots.html" class="btn btn-secondary btn-sm">View Slot Map</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="grid-2">
+          <!-- Entry Form -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Incoming Vehicle Details</h2>
+                <p class="card-subtitle">Enter vehicle credentials to allocate a compatible slot</p>
+              </div>
+              <span class="badge badge-blue">Greedy O(n)</span>
+            </div>
+
+            <div id="entry-feedback"></div>
+
+            <form id="vehicle-entry-form">
+              <div class="form-group">
+                <label class="form-label" for="reg-number">Vehicle Registration Number *</label>
+                <input
+                  type="text"
+                  id="reg-number"
+                  class="form-control"
+                  placeholder="e.g., KA01CD5678"
+                  required
+                  minlength="4"
+                  maxlength="20"
+                  style="text-transform:uppercase;"
+                />
+                <span class="form-hint">4-20 alphanumeric characters (duplicate active entries are blocked).</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="vehicle-type">Vehicle Type *</label>
+                <select id="vehicle-type" class="form-control" required>
+                  <option value="Car">Car</option>
+                  <option value="Bike">Bike</option>
+                  <option value="Electric Vehicle">Electric Vehicle</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="entry-time-display">Entry Time (Auto-Generated)</label>
+                <input type="text" id="entry-time-display" class="form-control" readonly />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="parking-preference">Parking Preference (Optional)</label>
+                <select id="parking-preference" class="form-control">
+                  <option value="">Auto-Select Nearest Available Slot (Greedy)</option>
+                </select>
+                <span class="form-hint">Leave on Auto-Select to let the C++ Greedy algorithm pick the closest bay.</span>
+              </div>
+
+              <div style="display:flex;gap:10px;margin-top:8px;">
+                <button type="submit" id="allocate-btn" class="btn btn-primary">Allocate Parking</button>
+                <button type="reset" id="reset-entry-btn" class="btn btn-secondary">Clear</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Allocation Result & Greedy Trace -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Greedy Allocation Output</h2>
+                <p class="card-subtitle">Live execution trace from <code style="font-size:12px;">greedy_allocation.cpp</code></p>
+              </div>
+            </div>
+
+            <div id="allocation-result">
+              <div class="empty-state">
+                Submit a vehicle on the left to run the C++ Greedy Nearest-Slot algorithm and inspect the allocation details here.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Currently Available Compatible Slots Preview -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Compatible Available Slots Preview</h2>
+              <p class="card-subtitle">Ordered by distance from entrance</p>
+            </div>
+          </div>
+          <div id="compatible-slots-list" class="slots-grid"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/entry.js"></script>
+</body>
+</html>

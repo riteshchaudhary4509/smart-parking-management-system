@@ -1,0 +1,30 @@
+# Dockerfile.vercel - Runs Frontend, Express Backend, and Compiled C++17 DAA Algorithms
+# natively as an autoscaling Vercel Container Function.
+FROM node:22-alpine
+
+# Install g++ for compiling C++17 DAA algorithms
+RUN apk add --no-cache g++
+
+WORKDIR /app
+
+# Install backend dependencies first for layer caching
+COPY backend/package*.json ./backend/
+RUN npm --prefix backend install --omit=dev
+
+# Copy C++ sources and compile all four DAA algorithms into cpp/bin/
+COPY cpp/ ./cpp/
+RUN mkdir -p cpp/bin && \
+    g++ -std=c++17 -O2 cpp/merge_sort.cpp -o cpp/bin/merge_sort && \
+    g++ -std=c++17 -O2 cpp/greedy_allocation.cpp -o cpp/bin/greedy_allocation && \
+    g++ -std=c++17 -O2 cpp/knapsack.cpp -o cpp/bin/knapsack && \
+    g++ -std=c++17 -O2 cpp/backtracking.cpp -o cpp/bin/backtracking
+
+# Copy backend and frontend source files
+COPY backend/ ./backend/
+COPY frontend/ ./frontend/
+
+# Vercel container functions listen on port 80 (or $PORT if overridden)
+ENV PORT=80
+EXPOSE 80
+
+CMD ["node", "backend/server.js"]

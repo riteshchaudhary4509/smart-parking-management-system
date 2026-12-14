@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title" id="facility-title">Smart Parking Dashboard</h1>
+            <p class="page-subtitle">Real-time parking occupancy, revenue &amp; DAA allocation overview</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="entry.html" class="btn btn-primary btn-sm">+ Vehicle Entry</a>
+          <a href="algorithms.html" class="btn btn-secondary btn-sm">DAA Algorithm Lab</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="dashboard-error" class="alert alert-error" style="display:none;"></div>
+
+        <!-- 6 Summary Cards -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Parking Slots</div>
+            <div class="stat-value" id="stat-total-slots">--</div>
+            <div class="stat-meta">Configured facility capacity</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Available Slots</div>
+            <div class="stat-value" id="stat-available-slots" style="color:var(--status-available);">--</div>
+            <div class="stat-meta">Ready for greedy allocation</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Occupied Slots</div>
+            <div class="stat-value" id="stat-occupied-slots" style="color:var(--status-occupied);">--</div>
+            <div class="stat-meta">Currently active vehicles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Reserved Slots</div>
+            <div class="stat-value" id="stat-reserved-slots" style="color:var(--status-reserved);">--</div>
+            <div class="stat-meta">Protected VIP/priority bays</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Registered Vehicles</div>
+            <div class="stat-value" id="stat-total-vehicles">--</div>
+            <div class="stat-meta">All-time vehicle records</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value" id="stat-total-revenue" style="color:var(--primary);">--</div>
+            <div class="stat-meta">Completed parking sessions</div>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Parking Occupancy Chart</h2>
+                <p class="card-subtitle">Live distribution of Available, Occupied, and Reserved slots</p>
+              </div>
+              <a href="slots.html" class="btn btn-secondary btn-sm">View Grid</a>
+            </div>
+            <div id="occupancy-chart" class="chart-container"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Daily Revenue Chart</h2>
+                <p class="card-subtitle">Collected parking charges across recent days</p>
+              </div>
+              <a href="reports.html" class="btn btn-secondary btn-sm">Full Report</a>
+            </div>
+            <div id="revenue-chart" class="chart-container"></div>
+          </div>
+        </section>
+
+        <!-- Parking Availability Overview -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Parking Availability Overview by Vehicle Category</h2>
+              <p class="card-subtitle">Capacity breakdown across Car, Bike, and Electric Vehicle zones</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slot Category</th>
+                  <th>Total Bays</th>
+                  <th>Available</th>
+                  <th>Occupied</th>
+                  <th>Reserved</th>
+                  <th>Availability</th>
+                </tr>
+              </thead>
+              <tbody id="availability-overview-body">
+                <tr><td colspan="6" class="empty-state">Loading availability overview...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Recent Entries & Exits -->
+        <section class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Vehicle Entries</h2>
+                <p class="card-subtitle">Latest vehicles assigned via Greedy Nearest Slot</p>
+              </div>
+              <a href="entry.html" class="btn btn-secondary btn-sm">New Entry</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Registration</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Entry Time</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-entries-body">
+                  <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Vehicle Exits</h2>
+                <p class="card-subtitle">Latest completed parking transactions</p>
+              </div>
+              <a href="exit.html" class="btn btn-secondary btn-sm">Process Exit</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Registration</th>
+                    <th>Slot</th>
+                    <th>Duration</th>
+                    <th>Amount</th>
+                    <th>Exit Time</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-exits-body">
+                  <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parking Slots | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">Parking Slots Visualization</h1>
+            <p class="page-subtitle">Interactive slot grid ordered by distance from entrance</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-slots-btn" class="btn btn-secondary btn-sm">Refresh Grid</button>
+          <a href="entry.html" class="btn btn-primary btn-sm">Allocate Slot</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="card">
+          <div class="card-header">
+            <div class="slots-legend">
+              <span class="legend-item"><span class="legend-box available"></span> Available (Green)</span>
+              <span class="legend-item"><span class="legend-box occupied"></span> Occupied (Red)</span>
+              <span class="legend-item"><span class="legend-box reserved"></span> Reserved (Yellow)</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <select id="filter-type" class="form-control" style="width:auto;padding:7px 12px;">
+                <option value="">All Vehicle Types</option>
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Electric Vehicle">Electric Vehicle</option>
+              </select>
+              <select id="filter-status" class="form-control" style="width:auto;padding:7px 12px;">
+                <option value="">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Reserved">Reserved</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="slots-grid" class="slots-grid">
+            <div class="empty-state">Loading parking slots...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slot Details Modal -->
+  <div id="slot-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="card-title" id="modal-slot-title">Slot Details</h2>
+        <button id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="modal-slot-body" class="detail-list"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;" id="modal-slot-actions"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/parking.js"></script>
+</body>
+</html>

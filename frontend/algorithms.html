@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAA Algorithm Lab | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">DAA ALGORITHM LAB</h1>
+            <p class="page-subtitle">Live execution of compiled C++ Divide &amp; Conquer, Greedy, Dynamic Programming, and Backtracking modules</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge badge-blue">Powered by C++17 &amp; Node child_process</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Quick Jump Pills -->
+        <div class="card-white" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;">
+          <span style="font-size:13px;font-weight:600;color:var(--text-muted);">Jump to Module:</span>
+          <a href="#card-merge-sort" class="btn btn-secondary btn-sm">1. Merge Sort (D&amp;C)</a>
+          <a href="#card-greedy" class="btn btn-secondary btn-sm">2. Nearest Slot (Greedy)</a>
+          <a href="#card-knapsack" class="btn btn-secondary btn-sm">3. 0/1 Knapsack (DP)</a>
+          <a href="#card-backtracking" class="btn btn-secondary btn-sm">4. Slot Assignment (Backtracking)</a>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- CARD 1: DIVIDE AND CONQUER - MERGE SORT                        -->
+        <!-- ============================================================== -->
+        <section id="card-merge-sort" class="algo-card">
+          <div class="algo-header">
+            <div>
+              <span class="algo-tag">Card 1 &bull; Divide and Conquer</span>
+              <h2 class="card-title" style="font-size:19px;">Merge Sort — Chronological Parking Request Scheduler</h2>
+              <p class="card-subtitle">Recursively divides parking requests into halves, sorts by arrival time, and merges sorted sublists.</p>
+            </div>
+            <div class="complexity-pills">
+              <span class="badge badge-blue">Time: O(n log n)</span>
+              <span class="badge badge-neutral">Space: O(n)</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" id="ms-add-row-btn" class="btn btn-secondary btn-sm">+ Add Request</button>
+            <button type="button" id="ms-load-sample-btn" class="btn btn-secondary btn-sm">Reset Sample Unsorted List</button>
+            <button type="button" id="ms-load-db-btn" class="btn btn-secondary btn-sm">Load from MySQL</button>
+            <button type="button" id="ms-run-btn" class="btn btn-primary btn-sm">Run Algorithm (C++ Merge Sort)</button>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Vehicle ID</th>
+                  <th>Vehicle Type</th>
+                  <th>Arrival Time (HH:MM)</th>
+                  <th>Duration (hrs)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ms-input-body"></tbody>
+            </table>
+          </div>
+
+          <div id="ms-output"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- CARD 2: GREEDY ALGORITHM - NEAREST SLOT ALLOCATION             -->
+        <!-- ============================================================== -->
+        <section id="card-greedy" class="algo-card">
+          <div class="algo-header">
+            <div>
+              <span class="algo-tag">Card 2 &bull; Greedy Algorithm</span>
+              <h2 class="card-title" style="font-size:19px;">Nearest Available Parking Slot Allocation</h2>
+              <p class="card-subtitle">Scans parking slots in a single pass and greedily selects the compatible, unreserved available slot closest to the entrance.</p>
+            </div>
+            <div class="complexity-pills">
+              <span class="badge badge-blue">Time: O(n)</span>
+              <span class="badge badge-neutral">Auxiliary Space: O(1)</span>
+            </div>
+          </div>
+
+          <div class="form-grid" style="align-items:end;margin-bottom:12px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="gr-vehicle-type">Incoming Vehicle Type</label>
+              <select id="gr-vehicle-type" class="form-control">
+                <option value="Car">Car</option>
+                <option value="Bike">Bike</option>
+                <option value="Electric Vehicle">Electric Vehicle</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="gr-slot-source">Slot Data Source</label>
+              <select id="gr-slot-source" class="form-control">
+                <option value="live">Live MySQL Database Slots</option>
+                <option value="example">Classic Example (P1:5m Occ, P2:10m Avail, P3:15m, P4:20m)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <button type="button" id="gr-refresh-slots-btn" class="btn btn-secondary btn-sm">Refresh Candidate Slots</button>
+            <button type="button" id="gr-run-btn" class="btn btn-primary btn-sm">Run Algorithm (C++ Greedy)</button>
+          </div>
+
+          <div id="gr-slots-preview" class="slots-grid" style="margin-bottom:16px;"></div>
+          <div id="gr-output"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- CARD 3: DYNAMIC PROGRAMMING - 0/1 KNAPSACK                     -->
+        <!-- ============================================================== -->
+        <section id="card-knapsack" class="algo-card">
+          <div class="algo-header">
+            <div>
+              <span class="algo-tag">Card 3 &bull; Dynamic Programming</span>
+              <h2 class="card-title" style="font-size:19px;">0/1 Knapsack — Revenue Optimization Simulation</h2>
+              <p class="card-subtitle">Selects the subset of candidate requests maximizing expected parking revenue within planning capacity (does not alter confirmed slots).</p>
+            </div>
+            <div class="complexity-pills">
+              <span class="badge badge-blue">Time: O(nW)</span>
+              <span class="badge badge-neutral">Space: O(nW)</span>
+            </div>
+          </div>
+
+          <div class="form-grid" style="align-items:end;margin-bottom:14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="ks-capacity">Available Planning Capacity W (Slot-Hours)</label>
+              <input type="number" id="ks-capacity" class="form-control" value="8" min="1" max="100" />
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="ks-add-row-btn" class="btn btn-secondary btn-sm">+ Add Candidate</button>
+              <button type="button" id="ks-load-sample-btn" class="btn btn-secondary btn-sm">Load Sample Set</button>
+              <button type="button" id="ks-load-db-btn" class="btn btn-secondary btn-sm">Load from MySQL</button>
+              <button type="button" id="ks-run-btn" class="btn btn-primary btn-sm">Run Algorithm (C++ 0/1 Knapsack)</button>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Vehicle ID</th>
+                  <th>Duration (hrs)</th>
+                  <th>Required Capacity (slot-hrs)</th>
+                  <th>Expected Revenue (₹)</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ks-input-body"></tbody>
+            </table>
+          </div>
+
+          <div id="ks-output"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- CARD 4: BACKTRACKING - CONSTRAINT-BASED SLOT ASSIGNMENT        -->
+        <!-- ============================================================== -->
+        <section id="card-backtracking" class="algo-card">
+          <div class="algo-header">
+            <div>
+              <span class="algo-tag">Card 4 &bull; Backtracking</span>
+              <h2 class="card-title" style="font-size:19px;">Constraint-Based Multi-Vehicle Slot Assignment</h2>
+              <p class="card-subtitle">Recursively explores valid slot assignments across multiple vehicles, backtracking whenever compatibility, occupancy, reservation, or distance constraints fail.</p>
+            </div>
+            <div class="complexity-pills">
+              <span class="badge badge-blue">Worst-case Time: O(S^V)</span>
+              <span class="badge badge-neutral">Auxiliary Space: O(V)</span>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <label class="form-label" style="margin:0;">Vehicles to Assign</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="bt-add-veh-btn" class="btn btn-secondary btn-sm">+ Add Vehicle</button>
+                  <button type="button" id="bt-preset-valid-btn" class="btn btn-secondary btn-sm">Valid Multi-Vehicle Preset</button>
+                  <button type="button" id="bt-preset-fail-btn" class="btn btn-secondary btn-sm">No-Solution Conflict Preset</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Vehicle ID</th>
+                      <th>Vehicle Type</th>
+                      <th>Max Distance (m, 0=any)</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bt-veh-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <label class="form-label" style="margin:0;">Candidate Parking Slots</label>
+                <select id="bt-slot-source" class="form-control" style="width:auto;padding:5px 10px;font-size:13px;">
+                  <option value="custom">Custom Compact Lab Slots (Shows Clear Backtracking)</option>
+                  <option value="live">Live MySQL Slots</option>
+                </select>
+              </div>
+              <div class="table-wrap" style="max-height:240px;overflow:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Slot</th>
+                      <th>Type</th>
+                      <th>Distance</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bt-slots-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <button type="button" id="bt-run-btn" class="btn btn-primary">Run Algorithm (C++ Backtracking)</button>
+          </div>
+
+          <div id="bt-output"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/algorithms.js"></script>
+</body>
+</html>

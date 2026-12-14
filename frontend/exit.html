@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Exit | Smart Parking Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h1 class="page-title">Vehicle Exit &amp; Billing</h1>
+            <p class="page-subtitle">Lookup active parked vehicle, compute charges, and release slot</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <a href="settings.html" class="btn btn-secondary btn-sm">Configure Rates</a>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="grid-2">
+          <!-- Search Panel -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Search Parked Vehicle</h2>
+                <p class="card-subtitle">Enter registration number or select from active vehicles</p>
+              </div>
+            </div>
+
+            <div id="exit-feedback"></div>
+
+            <form id="lookup-form">
+              <div class="form-group">
+                <label class="form-label" for="exit-reg-input">Vehicle Registration Number *</label>
+                <div style="display:flex;gap:10px;">
+                  <input
+                    type="text"
+                    id="exit-reg-input"
+                    class="form-control"
+                    placeholder="e.g., KA01AB1234"
+                    required
+                    style="text-transform:uppercase;"
+                  />
+                  <button type="submit" id="lookup-btn" class="btn btn-primary">Search</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="form-group" style="margin-top:18px;">
+              <label class="form-label">Currently Parked Vehicles (Quick Select)</label>
+              <div class="table-wrap" style="max-height:260px;overflow:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Registration</th>
+                      <th>Type</th>
+                      <th>Slot</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="active-vehicles-body">
+                    <tr><td colspan="4" class="empty-state">Loading active vehicles...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exit Checkout / Receipt Panel -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Parking Billing &amp; Checkout</h2>
+                <p class="card-subtitle">Minimum 1 hour billing; rounded up to configured hourly rate</p>
+              </div>
+            </div>
+
+            <div id="checkout-panel">
+              <div class="empty-state">
+                Search or select a parked vehicle on the left to inspect duration, calculate charges, and complete exit.
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/exit.js"></script>
+</body>
+</html>
