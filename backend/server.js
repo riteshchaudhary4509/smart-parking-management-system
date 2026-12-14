@@ -4,6 +4,7 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const apiRoutes = require('./routes/apiRoutes');
+const { ensureSchemaIfMissing } = require('./db');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -68,6 +69,10 @@ app.use((err, req, res, _next) => {
 });
 
 if (require.main === module) {
+  ensureSchemaIfMissing()
+    .then((res) => console.log(`[DB Init] ${res.message}`))
+    .catch((err) => console.error('[DB Init Warning]', err.message));
+
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Smart Parking Management System running on port ${PORT}`);
   });
