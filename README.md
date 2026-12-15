@@ -8,9 +8,9 @@ A full-stack college Design and Analysis of Algorithms (DAA) project featuring g
 
 ## Live Project Demo
 
-The Smart Parking Management System frontend is deployed live using **Vercel**, connected to the Node.js + Express + C++17 backend and MySQL database on Railway:
+The Smart Parking Management System is deployed live on **Railway** (Node.js + Express + C++17 backend, frontend, and MySQL database):
 
-- **Live Website:** [https://smart-parking-management-system-tau-neon.vercel.app/entry.html](https://smart-parking-management-system-tau-neon.vercel.app/entry.html)
+- **Live Website:** [https://smart-parking-backend-production-6bc79656.up.railway.app/algorithms.html](https://smart-parking-backend-production-6bc79656.up.railway.app/algorithms.html)
 
 ---
 
