@@ -10,25 +10,66 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const FRONTEND_DIR = path.resolve(__dirname, '../frontend');
 
-// Production-ready CORS configuration
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+// Trusted production & development origins (never wildcard '*' with credentials)
+const DEFAULT_TRUSTED_ORIGINS = [
+  'https://smart-parking-management-system-tau-neon.vercel.app',
+  'https://smart-parking-management-system-sqard.vercel.app',
+  'https://smart-parking-management-system-git-main-sqard.vercel.app',
+  'https://smart-parking-backend-production-6bc79656.up.railway.app'
+];
+
+const envAllowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow same-origin / server-to-server requests or when wildcard/no allowlist is set
-      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
-  })
-);
+const allowedOriginsSet = new Set([...DEFAULT_TRUSTED_ORIGINS, ...envAllowedOrigins]);
+
+const VERCEL_DEPLOYMENT_REGEX = /^https:\/\/smart-parking-management-system(?:-[a-z0-9]+)*-sqard\.vercel\.app$/i;
+const LOCALHOST_REGEX = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+
+function isOriginAllowed(origin, reqHost) {
+  if (!origin) return true; // Non-browser / curl / server-to-server requests
+  const normalized = origin.trim().replace(/\/+$/, '');
+
+  if (allowedOriginsSet.has(normalized)) return true;
+  if (VERCEL_DEPLOYMENT_REGEX.test(normalized)) return true;
+  if (LOCALHOST_REGEX.test(normalized)) return true;
+
+  // Always allow same-origin requests targeting this server's host
+  if (reqHost) {
+    try {
+      const originHost = new URL(normalized).host;
+      if (originHost === reqHost) return true;
+    } catch (_) {}
+  }
+
+  return false;
+}
+
+const corsOptionsDelegate = (req, callback) => {
+  const origin = req.header('Origin');
+  const reqHost = req.get('host');
+
+  if (isOriginAllowed(origin, reqHost)) {
+    return callback(null, {
+      origin: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      credentials: false,
+      optionsSuccessStatus: 204
+    });
+  }
+
+  const err = new Error(`CORS blocked for origin: ${origin}`);
+  err.statusCode = 403;
+  err.code = 'CORS_NOT_ALLOWED';
+  return callback(err);
+};
+
+// Apply CORS and handle OPTIONS preflight BEFORE API routes
+app.use(cors(corsOptionsDelegate));
+app.options('*', cors(corsOptionsDelegate));
 
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -46,7 +87,7 @@ app.use('/api/*', (req, res) => {
 
 // Global Error Handler (handles DB connection failures, C++ runner errors, CORS, etc.)
 app.use((err, req, res, _next) => {
-  console.error('[API Error]', err);
+  console.error('[API Error]', err.message || err);
   const isDbConnErr =
     err &&
     (err.code === 'ECONNREFUSED' ||

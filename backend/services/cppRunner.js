@@ -3,13 +3,23 @@ const fs = require('fs');
 const path = require('path');
 
 const CPP_BIN_DIR = path.resolve(__dirname, '../../cpp/bin');
+const ALLOWED_BINARIES = new Set(['merge_sort', 'greedy_allocation', 'knapsack', 'backtracking']);
+const MAX_OUTPUT_BYTES = 5 * 1024 * 1024; // 5 MB safety limit
 
 /**
  * Resolves the compiled binary path for the current OS (Windows uses .exe).
+ * Validates against an explicit allowlist to prevent path traversal or arbitrary execution.
  * @param {string} binaryBaseName
  * @returns {string}
  */
 function resolveBinaryPath(binaryBaseName) {
+  if (!ALLOWED_BINARIES.has(binaryBaseName)) {
+    const err = new Error(`Disallowed C++ binary name: '${binaryBaseName}'.`);
+    err.statusCode = 400;
+    err.code = 'INVALID_ALGORITHM_BINARY';
+    throw err;
+  }
+
   const isWindows = process.platform === 'win32';
   const candidate = path.join(CPP_BIN_DIR, isWindows ? `${binaryBaseName}.exe` : binaryBaseName);
   if (fs.existsSync(candidate)) {
@@ -28,7 +38,7 @@ function resolveBinaryPath(binaryBaseName) {
 }
 
 /**
- * Executes a compiled C++ DAA algorithm binary via child_process.spawn.
+ * Executes a compiled C++ DAA algorithm binary via child_process.spawn (no shell).
  * Sends JSON payload to stdin and parses JSON output from stdout.
  *
  * @param {string} binaryBaseName
@@ -46,7 +56,8 @@ function runCppAlgorithm(binaryBaseName, payload, timeoutMs = 8000) {
     }
 
     const child = spawn(binaryPath, [], {
-      stdio: ['pipe', 'pipe', 'pipe']
+      stdio: ['pipe', 'pipe', 'pipe'],
+      shell: false
     });
 
     let stdout = '';
@@ -59,16 +70,29 @@ function runCppAlgorithm(binaryBaseName, payload, timeoutMs = 8000) {
         child.kill('SIGKILL');
         const err = new Error(`C++ algorithm '${binaryBaseName}' timed out after ${timeoutMs}ms.`);
         err.statusCode = 504;
+        err.code = 'CPP_EXECUTION_TIMEOUT';
         reject(err);
       }
     }, timeoutMs);
 
     child.stdout.on('data', (chunk) => {
+      if (finished) return;
       stdout += chunk.toString('utf8');
+      if (Buffer.byteLength(stdout, 'utf8') > MAX_OUTPUT_BYTES) {
+        finished = true;
+        clearTimeout(timer);
+        child.kill('SIGKILL');
+        const err = new Error(`C++ algorithm '${binaryBaseName}' output exceeded ${MAX_OUTPUT_BYTES} bytes.`);
+        err.statusCode = 500;
+        err.code = 'CPP_OUTPUT_TOO_LARGE';
+        reject(err);
+      }
     });
 
     child.stderr.on('data', (chunk) => {
-      stderr += chunk.toString('utf8');
+      if (stderr.length < 4096) {
+        stderr += chunk.toString('utf8');
+      }
     });
 
     child.on('error', (err) => {

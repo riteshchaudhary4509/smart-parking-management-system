@@ -1,6 +1,18 @@
 const { pool } = require('../db');
 const { runCppAlgorithm } = require('../services/cppRunner');
 
+const VALID_VEHICLE_TYPES = new Set(['Car', 'Bike', 'Electric Vehicle', 'EV']);
+const VALID_SLOT_STATUSES = new Set(['Available', 'Occupied', 'Reserved']);
+
+function normalizeInputVehicleType(raw) {
+  const val = String(raw || '').trim();
+  const low = val.toLowerCase();
+  if (low === 'car') return 'Car';
+  if (low === 'bike' || low === 'two-wheeler' || low === '2-wheeler') return 'Bike';
+  if (low === 'ev' || low === 'electric' || low === 'electric vehicle') return 'Electric Vehicle';
+  return val;
+}
+
 /**
  * POST /api/algorithms/merge-sort
  * Executes C++ Merge Sort on incoming parking requests (or loads pending requests from DB).
@@ -28,14 +40,23 @@ async function runMergeSort(req, res, next) {
         error: 'Please provide at least one parking request to sort.'
       });
     }
+    if (requests.length > 500) {
+      return res.status(400).json({
+        success: false,
+        error: 'Maximum 500 parking requests allowed per Merge Sort execution.'
+      });
+    }
 
-    const sanitized = requests.map((r, idx) => ({
-      request_id: String(r.request_id || `REQ-${idx + 1}`),
-      vehicle_id: String(r.vehicle_id || `VEH-${idx + 1}`),
-      vehicle_type: String(r.vehicle_type || 'Car'),
-      arrival_time: String(r.arrival_time || '09:00'),
-      expected_duration: Math.max(1, Number(r.expected_duration || 1))
-    }));
+    const sanitized = requests.map((r, idx) => {
+      const dur = Number(r.expected_duration || 1);
+      return {
+        request_id: String(r.request_id || `REQ-${idx + 1}`).slice(0, 40),
+        vehicle_id: String(r.vehicle_id || `VEH-${idx + 1}`).slice(0, 40),
+        vehicle_type: normalizeInputVehicleType(r.vehicle_type || 'Car'),
+        arrival_time: String(r.arrival_time || '09:00').slice(0, 30),
+        expected_duration: Number.isFinite(dur) ? Math.max(1, Math.min(720, Math.round(dur))) : 1
+      };
+    });
 
     const result = await runCppAlgorithm('merge_sort', { requests: sanitized });
     res.json(result);
@@ -50,8 +71,16 @@ async function runMergeSort(req, res, next) {
  */
 async function runGreedy(req, res, next) {
   try {
-    const vehicleType = String(req.body.vehicle_type || 'Car').trim();
-    const preference = typeof req.body.preference === 'string' ? req.body.preference.trim() : '';
+    const rawType = req.body.vehicle_type || 'Car';
+    const vehicleType = normalizeInputVehicleType(rawType);
+    if (!VALID_VEHICLE_TYPES.has(vehicleType)) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid vehicle_type. Must be 'Car', 'Bike', or 'Electric Vehicle'."
+      });
+    }
+
+    const preference = typeof req.body.preference === 'string' ? req.body.preference.trim().slice(0, 30) : '';
     let slots = Array.isArray(req.body.slots) ? req.body.slots : null;
 
     if (!slots || req.body.use_live_slots) {
@@ -67,14 +96,24 @@ async function runGreedy(req, res, next) {
         error: 'No parking slots provided or available for greedy evaluation.'
       });
     }
+    if (slots.length > 500) {
+      return res.status(400).json({
+        success: false,
+        error: 'Maximum 500 parking slots allowed per Greedy evaluation.'
+      });
+    }
 
-    const sanitizedSlots = slots.map((s, idx) => ({
-      slot_id: String(s.slot_id || `P${idx + 1}`),
-      slot_type: String(s.slot_type || 'Car'),
-      distance_from_entrance: Number(s.distance_from_entrance || 0),
-      status: String(s.status || 'Available'),
-      is_reserved: Boolean(s.is_reserved) || s.status === 'Reserved'
-    }));
+    const sanitizedSlots = slots.map((s, idx) => {
+      const dist = Number(s.distance_from_entrance || 0);
+      const st = VALID_SLOT_STATUSES.has(String(s.status)) ? String(s.status) : 'Available';
+      return {
+        slot_id: String(s.slot_id || `P${idx + 1}`).slice(0, 30),
+        slot_type: normalizeInputVehicleType(s.slot_type || 'Car'),
+        distance_from_entrance: Number.isFinite(dist) ? Math.max(0, Math.round(dist)) : 0,
+        status: st,
+        is_reserved: Boolean(s.is_reserved) || st === 'Reserved'
+      };
+    });
 
     const result = await runCppAlgorithm('greedy_allocation', {
       vehicle_type: vehicleType,
@@ -94,10 +133,10 @@ async function runGreedy(req, res, next) {
 async function runKnapsack(req, res, next) {
   try {
     const capacity = Number(req.body.capacity);
-    if (Number.isNaN(capacity) || capacity < 0 || !Number.isInteger(capacity)) {
+    if (Number.isNaN(capacity) || capacity < 0 || capacity > 500 || !Number.isInteger(capacity)) {
       return res.status(400).json({
         success: false,
-        error: 'Capacity must be a non-negative integer (in slot-hours).'
+        error: 'Capacity must be an integer between 0 and 500 (in slot-hours).'
       });
     }
 
@@ -122,16 +161,23 @@ async function runKnapsack(req, res, next) {
         error: 'Please provide at least one candidate parking request.'
       });
     }
+    if (requests.length > 200) {
+      return res.status(400).json({
+        success: false,
+        error: 'Maximum 200 candidate requests allowed per 0/1 Knapsack simulation.'
+      });
+    }
 
     const sanitized = requests.map((r, idx) => {
-      const dur = Math.max(1, Math.round(Number(r.expected_duration || 1)));
-      const cap = Math.max(1, Math.round(Number(r.required_capacity || dur)));
+      const dur = Number.isFinite(Number(r.expected_duration)) ? Math.max(1, Math.round(Number(r.expected_duration))) : 1;
+      const cap = Number.isFinite(Number(r.required_capacity)) ? Math.max(1, Math.round(Number(r.required_capacity))) : dur;
+      const rev = Number.isFinite(Number(r.expected_revenue)) ? Math.max(0, Number(r.expected_revenue)) : 0;
       return {
-        request_id: String(r.request_id || `REQ-${idx + 1}`),
-        vehicle_id: String(r.vehicle_id || `VEH-${idx + 1}`),
-        vehicle_type: String(r.vehicle_type || 'Car'),
+        request_id: String(r.request_id || `REQ-${idx + 1}`).slice(0, 40),
+        vehicle_id: String(r.vehicle_id || `VEH-${idx + 1}`).slice(0, 40),
+        vehicle_type: normalizeInputVehicleType(r.vehicle_type || 'Car'),
         expected_duration: dur,
-        expected_revenue: Math.max(0, Number(r.expected_revenue || 0)),
+        expected_revenue: rev,
         required_capacity: cap
       };
     });
@@ -159,6 +205,12 @@ async function runBacktracking(req, res, next) {
         error: 'Please provide at least one vehicle for backtracking assignment.'
       });
     }
+    if (vehicles.length > 15) {
+      return res.status(400).json({
+        success: false,
+        error: 'Maximum 15 vehicles allowed per Backtracking run to bound O(S^V) search.'
+      });
+    }
 
     let slots = Array.isArray(req.body.slots) ? req.body.slots : null;
     if (!slots || req.body.use_live_slots) {
@@ -174,20 +226,43 @@ async function runBacktracking(req, res, next) {
         error: 'No parking slots available for backtracking.'
       });
     }
+    if (slots.length > 200) {
+      return res.status(400).json({
+        success: false,
+        error: 'Maximum 200 parking slots allowed per Backtracking run.'
+      });
+    }
 
-    const sanitizedVehicles = vehicles.map((v, idx) => ({
-      vehicle_id: String(v.vehicle_id || `VEH-${idx + 1}`),
-      vehicle_type: String(v.vehicle_type || 'Car'),
-      max_distance: v.max_distance ? Math.max(0, Number(v.max_distance)) : 0
-    }));
+    const sanitizedVehicles = vehicles.map((v, idx) => {
+      const vType = normalizeInputVehicleType(v.vehicle_type || 'Car');
+      const maxDist = Number(v.max_distance || 0);
+      return {
+        vehicle_id: String(v.vehicle_id || `VEH-${idx + 1}`).slice(0, 40),
+        vehicle_type: vType,
+        max_distance: Number.isFinite(maxDist) ? Math.max(0, Math.round(maxDist)) : 0
+      };
+    });
 
-    const sanitizedSlots = slots.map((s, idx) => ({
-      slot_id: String(s.slot_id || `S${idx + 1}`),
-      slot_type: String(s.slot_type || 'Car'),
-      distance_from_entrance: Number(s.distance_from_entrance || 0),
-      status: String(s.status || 'Available'),
-      is_reserved: Boolean(s.is_reserved) || s.status === 'Reserved'
-    }));
+    for (const v of sanitizedVehicles) {
+      if (!VALID_VEHICLE_TYPES.has(v.vehicle_type)) {
+        return res.status(400).json({
+          success: false,
+          error: `Invalid vehicle_type '${v.vehicle_type}'. Must be 'Car', 'Bike', or 'Electric Vehicle'.`
+        });
+      }
+    }
+
+    const sanitizedSlots = slots.map((s, idx) => {
+      const dist = Number(s.distance_from_entrance || 0);
+      const st = VALID_SLOT_STATUSES.has(String(s.status)) ? String(s.status) : 'Available';
+      return {
+        slot_id: String(s.slot_id || `S${idx + 1}`).slice(0, 30),
+        slot_type: normalizeInputVehicleType(s.slot_type || 'Car'),
+        distance_from_entrance: Number.isFinite(dist) ? Math.max(0, Math.round(dist)) : 0,
+        status: st,
+        is_reserved: Boolean(s.is_reserved) || st === 'Reserved'
+      };
+    });
 
     const result = await runCppAlgorithm('backtracking', {
       vehicles: sanitizedVehicles,

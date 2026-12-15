@@ -7,17 +7,20 @@ const { pool } = require('../db');
 let server;
 let baseUrl;
 
-function request(method, path, body = null) {
+function request(method, path, body = null, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const url = new URL(path, baseUrl);
     const data = body ? JSON.stringify(body) : null;
+    const headers = { ...extraHeaders };
+    if (data) {
+      headers['Content-Type'] = 'application/json';
+      headers['Content-Length'] = Buffer.byteLength(data);
+    }
     const req = http.request(
       url,
       {
         method,
-        headers: data
-          ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) }
-          : {}
+        headers
       },
       (res) => {
         let raw = '';
@@ -27,7 +30,7 @@ function request(method, path, body = null) {
           try {
             json = JSON.parse(raw);
           } catch (_) {}
-          resolve({ status: res.statusCode, body: json, text: raw });
+          resolve({ status: res.statusCode, headers: res.headers, body: json, text: raw });
         });
       }
     );
@@ -264,4 +267,42 @@ test('Dashboard, History, Revenue, Settings APIs and Frontend HTML pages return 
     assert.equal(res.status, 200, `Expected 200 for ${p}`);
     assert.ok(res.text.includes('Smart Parking'), `Page ${p} should include title`);
   }
+});
+
+test('13. CORS allows Vercel, Railway, localhost origins, handles OPTIONS preflight, and blocks untrusted origins', async () => {
+  const allowedOrigins = [
+    'https://smart-parking-management-system-tau-neon.vercel.app',
+    'https://smart-parking-management-system-sqard.vercel.app',
+    'https://smart-parking-management-system-git-main-sqard.vercel.app',
+    'https://smart-parking-backend-production-6bc79656.up.railway.app',
+    'http://localhost:3000'
+  ];
+
+  for (const origin of allowedOrigins) {
+    const preflight = await request('OPTIONS', '/api/algorithms/backtracking', null, {
+      Origin: origin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'Content-Type, Authorization'
+    });
+    assert.equal(preflight.status, 204, `Preflight failed for ${origin}`);
+    assert.equal(preflight.headers['access-control-allow-origin'], origin);
+
+    const postRes = await request(
+      'POST',
+      '/api/algorithms/merge-sort',
+      {
+        requests: [{ request_id: 'R1', vehicle_id: 'V1', vehicle_type: 'Car', arrival_time: '09:00', expected_duration: 1 }]
+      },
+      { Origin: origin }
+    );
+    assert.equal(postRes.status, 200, `POST failed for ${origin}`);
+    assert.equal(postRes.headers['access-control-allow-origin'], origin);
+  }
+
+  const blocked = await request('GET', '/api/health', null, {
+    Origin: 'https://untrusted-origin.example.com'
+  });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.body.success, false);
+  assert.equal(blocked.body.code, 'CORS_NOT_ALLOWED');
 });
